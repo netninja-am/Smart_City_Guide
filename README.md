@@ -74,8 +74,8 @@ Follow these steps to run the project locally on your machine.
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/Rijul-22/smartcityguide.git
-cd smartcityguide
+git clone https://github.com/netninja-am/Smart_City_Guide.git
+cd Smart_City_Guide
 ```
 
 **2. Database Configuration**
