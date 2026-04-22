@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institutes - Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" th:href="@{/}">Smart City Guide</a>
+    <ul style="align-items: center;">
+        <li><a th:href="@{/}">Home</a></li>
+        <li><a th:href="@{/tourism}">Tourism</a></li>
+        <li><a th:href="@{/student}">Student</a></li>
+        <li><a th:href="@{/map}">Map View</a></li>
+        
+        <li sec:authorize="isAnonymous()">
+            <a href="/login" class="btn btn-primary" style="padding: 0.4rem 1.2rem; margin-left: 1rem; color: white;">Login</a>
+        </li>
+
+        <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem;">
+            <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin}" class="nav-admin-btn">Admin Panel</a>
+            <a href="/profile" style="font-weight: 700; color: var(--primary-color);">
+                👤 <span sec:authentication="name"></span>
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.9rem;">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<!-- Search & Filter Bar -->
+<div class="search-section">
+    <form th:action="@{/student}" method="get" class="search-form">
+        <div class="search-bar">
+            <input type="text" name="search" placeholder="Search institutes..."
+                   th:value="${search}" class="search-input">
+            <button type="submit" class="search-btn">Search</button>
+            <a th:href="@{/student}" class="clear-btn">Clear</a>
+        </div>
+        <div class="filter-bar">
+            <span class="filter-label">Filter by type:</span>
+            <div class="filter-chips">
+                <a th:href="@{/student}"
+                   th:classappend="${selectedType == null and search == null} ? ' active' : ''"
+                   class="chip">All</a>
+                <a th:each="t : ${types}"
+                   th:href="@{/student(type=${t})}"
+                   th:text="${t}"
+                   th:classappend="${selectedType == t} ? ' active' : ''"
+                   class="chip"></a>
+            </div>
+        </div>
+    </form>
+
+    <div th:if="${search != null}" class="results-info">
+        Showing results for "<strong th:text="${search}"></strong>"
+    </div>
+    <div th:if="${selectedType != null}" class="results-info">
+        Showing type: "<strong th:text="${selectedType}"></strong>"
+    </div>
+</div>
+
+<div class="container">
+    <h2 class="section-title">Educational Institutes in Dehradun</h2>
+
+    <div class="cards-grid">
+        <div class="card" th:each="institute : ${institutes}">
+            <div class="card-body">
+                <span class="badge"
+                      th:classappend="'badge-' + ${#strings.toLowerCase(institute.type)}"
+                      th:text="${institute.type}">
+                </span>
+                <h3 class="card-title" th:text="${institute.name}">Institute Name</h3>
+                <p class="card-text" th:text="${institute.address}">Address</p>
+                <p class="rating">★ <span th:text="${institute.rating}">4.0</span></p>
+                <a th:href="@{/student/{slug}(slug=${institute.slug})}" class="btn btn-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(institutes)}"
+         style="text-align:center; padding:60px 20px; color:#888;">
+        <div style="font-size:48px; margin-bottom:16px;">🔍</div>
+        <h3 style="color:#555;">No institutes found</h3>
+        <p>Try a different search term or clear the filter.</p>
+        <a href="/student" style="color:#1a237e; font-weight:600;">View all institutes</a>
+    </div>
+
+    <!-- Pagination -->
+    <div th:if="${totalPages > 1}" class="pagination">
+        <a th:if="${currentPage > 0}" th:href="@{/student(page=${currentPage - 1}, search=${search}, type=${selectedType})}">← Prev</a>
+        <span th:if="${currentPage == 0}" class="disabled">← Prev</span>
+
+        <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <a th:if="${i != currentPage}" th:href="@{/student(page=${i}, search=${search}, type=${selectedType})}" th:text="${i + 1}"></a>
+            <span th:if="${i == currentPage}" class="active" th:text="${i + 1}"></span>
+        </th:block>
+
+        <a th:if="${currentPage < totalPages - 1}" th:href="@{/student(page=${currentPage + 1}, search=${search}, type=${selectedType})}">Next →</a>
+        <span th:if="${currentPage >= totalPages - 1}" class="disabled">Next →</span>
+    </div>
+    <div th:if="${totalPages > 1}" class="pagination-info">
+        Showing page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span>
+        (<span th:text="${totalItems}"></span> total results)
+    </div>
+</div>
+
+<footer>
+    <p>Smart City Guide &copy; 2026 | Built with Spring Boot &amp; Thymeleaf</p>
+</footer>
+
+</body>
+</html>

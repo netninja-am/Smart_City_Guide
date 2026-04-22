@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Admin Dashboard — Smart City Guide</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <style>
+        .admin-wrapper {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .admin-header {
+            margin-bottom: 32px;
+        }
+
+        .admin-header h1 {
+            font-size: 26px;
+            color: #1a237e;
+            margin: 0 0 6px 0;
+        }
+
+        .admin-header p {
+            color: #777;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 700;
+            color: #1a237e;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .admin-nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .admin-nav-card {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+        }
+
+        .admin-nav-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .admin-nav-card .card-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .admin-nav-card h3 {
+            font-size: 16px;
+            color: #1a237e;
+            margin: 0 0 6px 0;
+        }
+
+        .admin-nav-card p {
+            font-size: 13px;
+            color: #888;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" th:href="@{/admin}">Smart City Admin</a>
+    <ul style="align-items: center;">
+        <li><a th:href="@{/}">Public Site</a></li>
+        <li><a th:href="@{/admin}">Dashboard</a></li>
+        <li><a th:href="@{/admin/places}">Manage Places</a></li>
+        <li><a th:href="@{/admin/institutes}">Manage Institutes</a></li>
+        <li><a th:href="@{/admin/users}">Manage Users</a></li>
+        
+        <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem;">
+            <a href="/profile" style="font-weight: 700; color: var(--primary-color);">
+                👤 <span sec:authentication="name"></span>
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.9rem;">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<div class="admin-wrapper">
+
+    <div class="admin-header">
+        <h1>Admin Dashboard</h1>
+        <p>Manage all Smart City Guide content from here.</p>
+    </div>
+
+    <div th:if="${successMsg}" class="alert alert-success"
+         th:text="${successMsg}" style="margin-bottom:20px;"></div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" th:text="${totalPlaces}">0</div>
+            <div class="stat-label">Tourist Places</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${totalInstitutes}">0</div>
+            <div class="stat-label">Institutes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${totalUsers}">0</div>
+            <div class="stat-label">Registered Users</div>
+        </div>
+    </div>
+
+    <!-- Quick Nav -->
+    <div class="admin-nav-grid">
+        <a href="/admin/places" class="admin-nav-card">
+            <div class="card-icon">🏔️</div>
+            <h3>Manage Tourist Places</h3>
+            <p>Add, edit or delete tourist locations across Dehradun.</p>
+        </a>
+        <a href="/admin/places/add" class="admin-nav-card">
+            <div class="card-icon">➕</div>
+            <h3>Add New Place</h3>
+            <p>Quickly add a new tourist attraction to the guide.</p>
+        </a>
+        <a href="/admin/institutes" class="admin-nav-card">
+            <div class="card-icon">🎓</div>
+            <h3>Manage Institutes</h3>
+            <p>Add, edit or delete educational institutes.</p>
+        </a>
+        <a href="/admin/institutes/add" class="admin-nav-card">
+            <div class="card-icon">➕</div>
+            <h3>Add New Institute</h3>
+            <p>Quickly add a new educational institute to the guide.</p>
+        </a>
+        <a href="/admin/users" class="admin-nav-card">
+            <div class="card-icon">👥</div>
+            <h3>Manage Users</h3>
+            <p>View all registered users and manage their accounts.</p>
+        </a>
+    </div>
+
+</div>
+
+<footer style="text-align:center; padding:20px; color:#777; margin-top:40px;">
+    <p>Smart City Guide &copy; 2026 | Admin Panel</p>
+</footer>
+
+</body>
+</html>

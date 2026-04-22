@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE - Smart City Guide">Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" th:href="@{/}">Smart City Guide</a>
+    <ul style="align-items: center;">
+        <li><a th:href="@{/}">Home</a></li>
+        <li><a th:href="@{/tourism}">Tourism</a></li>
+        <li><a th:href="@{/student}">Student</a></li>
+        <li><a href="/map">Map View</a></li>
+        
+        <li sec:authorize="isAnonymous()">
+            <a href="/login" class="btn btn-primary" style="padding: 0.4rem 1.2rem; margin-left: 1rem; color: white;">Login</a>
+        </li>
+
+        <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem;">
+            <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin}" class="nav-admin-btn">Admin Panel</a>
+            <a href="/profile" style="font-weight: 700; color: var(--primary-color);">
+                👤 <span sec:authentication="name"></span>
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.9rem;">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<main layout:fragment="content">
+    <!-- Page content goes here -->
+</main>
+
+<footer>
+    <p>Smart City Guide &copy; 2026 | Built with Spring Boot &amp; Thymeleaf</p>
+</footer>
+
+</body>
+</html>

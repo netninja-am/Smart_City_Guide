@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login — Smart City Guide</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <div class="auth-logo">
+            <div class="logo-icon">🏙️</div>
+            <h1>Smart City Guide</h1>
+            <p>Dehradun, Uttarakhand</p>
+        </div>
+
+        <h2>Welcome Back</h2>
+
+        <div th:if="${errorMsg}" class="alert alert-error" th:text="${errorMsg}"></div>
+        <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+
+        <form th:action="@{/login}" method="post">
+
+            <div class="form-group">
+                <label for="username">Email Address</label>
+                <input type="email" id="username" name="username"
+                       placeholder="you@example.com" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password" required>
+                    <span class="toggle-password" onclick="togglePassword('password')">👁</span>
+                </div>
+            </div>
+
+            <div class="remember-row">
+                <label>
+                <input type="checkbox" name="remember-me"> Remember me
+                </label>
+                <a href="/forgot-password">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn-auth">Sign In</button>
+
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="/register">Create one</a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        field.type = field.type === 'password' ? 'text' : 'password';
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Access Denied — Smart City Guide</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=2)}">
+    <link rel="stylesheet" th:href="@{/css/auth.css(v=2)}">
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <div class="auth-card" style="text-align:center;">
+
+        <div style="font-size:60px; margin-bottom:16px;">🚫</div>
+        <h2 style="color:#c62828;">Access Denied</h2>
+        <p style="color:#777; font-size:14px; margin: 12px 0 28px 0;">
+            You do not have permission to view this page.
+            This area is restricted to administrators only.
+        </p>
+
+        <a href="/" class="btn-auth" style="display:block; text-decoration:none;
+           text-align:center;">Go to Homepage</a>
+
+        <div class="auth-footer" style="margin-top:16px;">
+            <a href="/login">Back to Login</a>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

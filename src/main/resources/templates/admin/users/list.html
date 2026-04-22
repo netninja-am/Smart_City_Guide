@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <style>
+        .admin-wrapper {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+            animation: fadeUp 0.8s ease-out forwards;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .admin-table-container {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th {
+            background: rgba(99, 102, 241, 0.05);
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .admin-table td {
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admin-table tr:hover td {
+            background: rgba(99, 102, 241, 0.02);
+        }
+
+        .action-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge-role-admin {
+            background: rgba(229, 57, 53, 0.1);
+            color: #d32f2f;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-role-user {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" th:href="@{/admin}">Smart City Admin</a>
+    <ul style="align-items: center;">
+        <li><a th:href="@{/}">Public Site</a></li>
+        <li><a th:href="@{/admin}">Dashboard</a></li>
+        <li><a th:href="@{/admin/places}">Manage Places</a></li>
+        <li><a th:href="@{/admin/institutes}">Manage Institutes</a></li>
+        
+        <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem;">
+            <a href="/profile" style="font-weight: 700; color: var(--primary-color);">
+                👤 <span sec:authentication="name"></span>
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.9rem;">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<div class="admin-wrapper">
+
+    <div class="page-header">
+        <h1>Manage Users</h1>
+    </div>
+
+    <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}" style="margin-bottom: 2rem;"></div>
+    <div th:if="${errorMsg}" class="alert alert-error" th:text="${errorMsg}" style="margin-bottom: 2rem;"></div>
+
+    <div class="admin-table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.id}"></td>
+                    <td th:text="${user.name}" style="font-weight: 600;"></td>
+                    <td th:text="${user.email}"></td>
+                    <td>
+                        <span th:if="${user.role.name == 'ROLE_ADMIN'}" class="badge-role-admin">ADMIN</span>
+                        <span th:if="${user.role.name == 'ROLE_USER'}" class="badge-role-user">USER</span>
+                    </td>
+                    <td>
+                        <div class="action-links">
+                            <form th:if="${user.role.name != 'ROLE_ADMIN'}" th:action="@{/admin/users/delete/{id}(id=${user.id})}" method="post" style="margin:0; display:inline;">
+                                <button type="submit" class="btn btn-auth" style="padding: 0.4rem 1rem; font-size: 0.85rem; background: #e53935; border:none; cursor:pointer;" onclick="return confirm('WARNING: Are you absolutely sure you want to completely delete this user account?');">Delete</button>
+                            </form>
+                            <span th:if="${user.role.name == 'ROLE_ADMIN'}" style="color: var(--text-muted); font-size: 0.85rem; padding-left: 0.5rem;">Core Account</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(users)}">
+                    <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">No users found.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div th:if="${totalPages > 1}" class="pagination">
+        <a th:if="${currentPage > 0}" th:href="@{/admin/users(page=${currentPage - 1})}">← Prev</a>
+        <span th:if="${currentPage == 0}" class="disabled">← Prev</span>
+        <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <a th:if="${i != currentPage}" th:href="@{/admin/users(page=${i})}" th:text="${i + 1}"></a>
+            <span th:if="${i == currentPage}" class="active" th:text="${i + 1}"></span>
+        </th:block>
+        <a th:if="${currentPage < totalPages - 1}" th:href="@{/admin/users(page=${currentPage + 1})}">Next →</a>
+        <span th:if="${currentPage >= totalPages - 1}" class="disabled">Next →</span>
+    </div>
+
+</div>
+
+</body>
+</html>

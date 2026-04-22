@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${action} + ' Tourist Place — Admin'">Place Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/auth.css(v=3)}">
+    <style>
+        .admin-form-wrapper {
+            max-width: 800px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+            animation: fadeUp 0.6s ease-out forwards;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-card {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-light);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid var(--border-light);
+            border-radius: var(--radius-md);
+            background: var(--surface-solid);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: var(--transition-smooth);
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" th:href="@{/admin}">Smart City Admin</a>
+    <ul style="align-items: center;">
+        <li><a th:href="@{/}">Public Site</a></li>
+        <li><a th:href="@{/admin}">Dashboard</a></li>
+        <li><a th:href="@{/admin/places}">Manage Places</a></li>
+        <li><a th:href="@{/admin/institutes}">Manage Institutes</a></li>
+        <li><a th:href="@{/admin/users}">Manage Users</a></li>
+        
+        <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem;">
+            <a href="/profile" style="font-weight: 700; color: var(--primary-color);">
+                👤 <span sec:authentication="name"></span>
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.9rem;">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<div class="admin-form-wrapper">
+
+    <div class="page-header">
+        <a th:href="@{/admin/places}" class="btn btn-secondary" style="padding: 0.5rem 1rem;">← Back</a>
+        <h1 th:text="${action} + ' Tourist Place'">Form</h1>
+    </div>
+
+    <div class="form-card">
+        <form th:action="@{/admin/places/save}" method="post" th:object="${place}" enctype="multipart/form-data">
+            
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="name">Name of Place</label>
+                    <input type="text" id="name" th:field="*{name}" placeholder="e.g., Robber's Cave" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" th:field="*{category}" class="form-select" required>
+                        <option value="Nature">Nature</option>
+                        <option value="Religious">Religious</option>
+                        <option value="Educational">Educational</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Food">Food / Restaurant</option>
+                        <option value="Hotel">Hotel</option>
+                        <option value="Hospital">Hospital</option>
+                        <option value="ATM">ATM</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="rating">Rating (0-5)</label>
+                    <input type="number" step="0.1" id="rating" th:field="*{rating}" placeholder="4.5" required min="0" max="5"/>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" th:field="*{address}" placeholder="Full address in Dehradun" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="latitude">Latitude (Optional)</label>
+                    <input type="number" step="any" id="latitude" th:field="*{latitude}" placeholder="30.3165" />
+                </div>
+
+                <div class="form-group">
+                    <label for="longitude">Longitude (Optional)</label>
+                    <input type="number" step="any" id="longitude" th:field="*{longitude}" placeholder="78.0322" />
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="imageUrl">Image URL (or upload below)</label>
+                    <input type="url" id="imageUrl" th:field="*{imageUrl}" placeholder="https://example.com/image.jpg" />
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="imageFile">Or Upload Image (max 5MB)</label>
+                    <input type="file" id="imageFile" name="imageFile" accept="image/*" style="padding: 0.6rem;" />
+                    <div th:if="${place.imageUrl != null and !place.imageUrl.isEmpty()}" style="margin-top: 8px;">
+                        <img th:src="${place.imageUrl}" alt="Current image" style="max-width: 200px; border-radius: 8px; border: 1px solid var(--border-light);" />
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="description">Description (Max 1000 characters)</label>
+                    <textarea id="description" th:field="*{description}" rows="4" style="width:100%; border:1.5px solid var(--border-light); border-radius:var(--radius-md); padding:1rem; font-family:inherit; resize:vertical; background:var(--surface-solid);"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem; width: 100%;">Save Tourist Place</button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

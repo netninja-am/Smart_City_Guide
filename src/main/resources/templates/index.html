@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="brand" th:href="@{/}">Smart City Guide</a>
+    <ul style="align-items: center;">
+        <li><a th:href="@{/}">Home</a></li>
+        <li><a th:href="@{/tourism}">Tourism</a></li>
+        <li><a th:href="@{/student}">Student</a></li>
+        <li><a th:href="@{/map}">Map View</a></li>
+        
+        <li sec:authorize="isAnonymous()">
+            <a href="/login" class="btn btn-primary" style="padding: 0.4rem 1.2rem; margin-left: 1rem; color: white;">Login</a>
+        </li>
+
+        <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem;">
+            <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin}" class="nav-admin-btn">Admin Panel</a>
+            <a href="/profile" style="font-weight: 700; color: var(--primary-color);">
+                👤 <span sec:authentication="name"></span>
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.9rem;">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+<div class="hero">
+    <h1>Welcome to Smart City Guide</h1>
+    <p>Explore Dehradun — hotels, attractions, colleges and more</p>
+    <a th:href="@{/tourism}" class="btn btn-primary">Explore Tourism</a>
+    <a th:href="@{/student}" class="btn btn-secondary">Find Institutes</a>
+</div>
+<div class="container">
+    <h2 class="section-title">What We Offer</h2>
+    <div class="cards-grid">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Tourism</h3>
+                <p class="card-text">Explore hotels, restaurants, tourist spots, ATMs and hospitals.</p>
+                <a th:href="@{/tourism}" class="btn btn-primary">Explore</a>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Student Services</h3>
+                <p class="card-text">Find colleges, universities, libraries and coaching centers.</p>
+                <a th:href="@{/student}" class="btn btn-primary">Find Institutes</a>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">City Maps</h3>
+                <p class="card-text">View all locations on an interactive map with filters.</p>
+                <a th:href="@{/map}" class="btn btn-primary">View Map</a>
+            </div>
+        </div>
+    </div>
+</div>
+<footer>
+    <p>Smart City Guide &copy; 2026 | Built with Spring Boot and Thymeleaf</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=2)}">
+    <link rel="stylesheet" th:href="@{/css/auth.css(v=2)}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" th:href="@{/}">Smart City Guide</a>
+    <ul style="align-items: center;">
+        <li><a th:href="@{/}">Home</a></li>
+        <li><a th:href="@{/tourism}">Tourism</a></li>
+        <li><a th:href="@{/student}">Student</a></li>
+        <li><a th:href="@{/map}">Map View</a></li>
+        
+        <li sec:authorize="isAnonymous()">
+            <a href="/login" class="btn btn-primary" style="padding: 0.4rem 1.2rem; margin-left: 1rem; color: white;">Login</a>
+        </li>
+
+        <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem; margin-left: 1rem;">
+            <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin}" class="nav-admin-btn">Admin Panel</a>
+            <a href="/profile" style="font-weight: 700; color: var(--primary-color);">
+                👤 <span sec:authentication="name"></span>
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.9rem;">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<div class="profile-wrapper">
+
+    <div class="profile-header">
+        <div class="profile-avatar">👤</div>
+        <h2 th:text="${user.name}">User Name</h2>
+        <p th:text="${user.email}">user@email.com</p>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}" class="alert alert-error" th:text="${errorMsg}"></div>
+
+    <!-- Account Info -->
+    <div class="profile-card">
+        <h3>Account Information</h3>
+        <div class="info-row">
+            <span class="info-label">Full Name</span>
+            <span class="info-value" th:text="${user.name}"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value" th:text="${user.email}"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Role</span>
+            <span class="role-badge" th:text="${user.role.name}"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Account Status</span>
+            <span class="info-value" style="color:#2e7d32;">Active</span>
+        </div>
+    </div>
+
+    <!-- Update Name -->
+    <div class="profile-card">
+        <h3>Update Name</h3>
+        <form th:action="@{/profile/update-name}" method="post">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name"
+                       th:value="${user.name}" required>
+            </div>
+            <button type="submit" class="btn-auth">Update Name</button>
+        </form>
+    </div>
+
+    <!-- Update Password -->
+    <div class="profile-card">
+        <h3>Change Password</h3>
+        <form th:action="@{/profile/update-password}" method="post">
+            <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="currentPassword"
+                           name="currentPassword" placeholder="Enter current password" required>
+                    <span class="toggle-password"
+                          onclick="togglePassword('currentPassword')">👁</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="newPassword"
+                           name="newPassword" placeholder="Min. 8 characters" required
+                           oninput="checkStrength(this.value)">
+                    <span class="toggle-password"
+                          onclick="togglePassword('newPassword')">👁</span>
+                </div>
+                <div class="strength-bar">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <div class="strength-text" id="strengthText"></div>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm New Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="confirmPassword"
+                           name="confirmPassword" placeholder="Repeat new password" required>
+                    <span class="toggle-password"
+                          onclick="togglePassword('confirmPassword')">👁</span>
+                </div>
+            </div>
+            <button type="submit" class="btn-auth">Change Password</button>
+        </form>
+    </div>
+
+</div>
+
+<footer style="text-align:center; padding:20px; color:#777; margin-top:20px;">
+    <p>Smart City Guide &copy; 2026 | Dehradun</p>
+</footer>
+
+<script>
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        field.type = field.type === 'password' ? 'text' : 'password';
+    }
+
+    function checkStrength(value) {
+        const fill = document.getElementById('strengthFill');
+        const text = document.getElementById('strengthText');
+        let strength = 0;
+        if (value.length >= 8) strength++;
+        if (/[A-Z]/.test(value)) strength++;
+        if (/[0-9]/.test(value)) strength++;
+        if (/[^A-Za-z0-9]/.test(value)) strength++;
+
+        const levels = [
+            { width: '0%', color: '#eee', label: '' },
+            { width: '25%', color: '#e53935', label: 'Weak' },
+            { width: '50%', color: '#fb8c00', label: 'Fair' },
+            { width: '75%', color: '#fdd835', label: 'Good' },
+            { width: '100%', color: '#43a047', label: 'Strong' },
+        ];
+
+        fill.style.width = levels[strength].width;
+        fill.style.background = levels[strength].color;
+        text.textContent = levels[strength].label;
+        text.style.color = levels[strength].color;
+    }
+</script>
+
+</body>
+</html>
